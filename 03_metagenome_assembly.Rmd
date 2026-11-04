@@ -38,3 +38,101 @@ Commands run in `metabat/`.
 ## Step 5: Bin quality with CheckM
 
 Commands run in `checkm/`.
+
+# [**NOTES**]{.underline}
+
+### **Read Length Distribution**
+
+During the assembly process we will take shorter sequences (reads) and attempt to join them together into longer sequences. One of the most important determinants of success in this process is the size of the raw reads themselves.
+
+zcat raw_data/raw_reads.fastq.gz \| head -n 40000 \| bioawk -c fastx '{print $name,length($seq)}' \> read_lengths.txt
+
+- Unzips the raw data and sends the data to standard output
+
+  ```         
+  zcat raw_data/raw_reads.fastq.gz \
+  ```
+
+- The pipe sends the output from the previous command as input in the next command
+
+  ```         
+    | \
+  ```
+
+- We select the top 40k lines in the file (10k reads).
+
+  ```         
+    head -n 40000 | \
+  ```
+
+- Small bioawk program prints the name of each sequence followed by its length
+
+  ```         
+  bioawk -c fastx '{print $name,length($seq)}' \
+  ```
+
+- Then we send the output to a txt file
+
+  ```         
+    > read_lengths.txt
+  ```
+
+Now let’s create a plot to visualise these read lengths. Note that the code below is actually R code *not* bash. Enter it into an R code chunk in your RMarkdown document.
+
+```         
+library(tidyverse)
+
+rl_data <- read_tsv("read_lengths.txt",col_names = c("id","length"), show_col_types = FALSE)
+
+ggplot(rl_data, aes(x=length/1000)) + 
+  geom_histogram(binwidth = 2) +
+  xlab("Read Length Kb") + ylab("Number of Reads")
+```
+
+From this plot it is clear that the majority of reads are between 1 and 50kb in length. A good way to summarise this is the N50 statistic. Although N50 is most often used to summarise genome assemblies it’s also very useful for summarising read length distributions.
+
+coverage = depth
+
+# [**QUESTIONS**]{.underline}
+
+**ACTIVITY.** Flye will report the read N50. How does this compare with the value we computed earlier?
+
+The value we got was 22636kb and is really similar to the one obtained when we computed earlier (22322 kb).
+
+#### **Question 3.1**
+
+**What is the size and coverage of the largest contig in the assembly?**
+
+Size: 4.681.057bp
+
+Coverage (Depth): 21x
+
+#### **Question 3.2**
+
+**Your assembly should contain at least one (probably several) large circular contigs. Based on size and coverage can you guess which contig corresponds to the genome of the most abundant species in our mock community?**
+
+The edge_43 node corresponds to *Geitlerinema* sp. PCC 7407
+
+#### **Question 3.3**
+
+**Locate two circular chromosomes for *Vibrio alfacsensis* in bandage. Use the outputs from `gc.awk` to help with this.**
+
+I located one that corresponds, edge_13
+
+#### **Question 3.4**
+
+**In the plot of GC versus coverage there is a cluster of contigs with high GC content (\>60%) and coverage depth around 7.5x. Which species are these likely to belong to?**
+
+This are likely to belong to *Desulfolutivibrio sulfodismutans.*
+
+#### **Question 3.5**
+
+**Calculate the total length of your assembly using R by taking the sum of the contig lengths column. What proportion of the reference sequence does this represent?**
+
+This represents the 77% of the reference sequence.
+
+#### **Question 3.6**
+
+**Which bin shows strain heterogenity and why?**
+
+The bin metabat.7 shows more heterogenity
