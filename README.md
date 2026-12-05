@@ -1,6 +1,6 @@
 # MB5370 Marine Genomics: Workshops 1–3
 
-This repository holds my work for workshops 1–3 for the Module 3 of MB5370.
+This repository holds my work for workshops 1–3 for the Module 3 of MB5370. The last workshop is in the bbd-metagenomics repository.
 
 ## Layout
 
